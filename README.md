@@ -93,3 +93,15 @@ node testing/build/check-federation.cjs ../mfe-structural-header/dist/mfe-struct
 
 This also loads both components concurrently with a shared scope in both
 provider registration orders.
+
+## Header account menu
+
+The signed-in avatar opens Dark Mode, Workshop, Amber, Settings and Sign Out.
+The header observes the shell's shared user metadata cache. It uses the saved
+profile photo, then a linked Google or GitHub photo, then initials. Guests can
+use the compact theme menu and the existing sign-in button.
+
+Settings opens in the current shell when it registers the settings route. Other
+shells open the admin Settings URL. Sign Out calls /api/auth/sign-out and returns
+to sign-in after the auth service clears the shared website session cookie.
+Deploy the matching service-auth cookie fix with the header update.

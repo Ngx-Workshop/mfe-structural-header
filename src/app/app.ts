@@ -3,6 +3,7 @@ import { AsyncPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   DOCUMENT,
   inject,
   Input,
@@ -18,7 +19,8 @@ import type { StructuralOverrideMode } from '@tmdjr/ngx-mfe-orchestrator-contrac
 import { NgxNavigationalListService, StructuralSubtype } from '@tmdjr/ngx-navigational-list';
 import { ThemePickerService } from '@tmdjr/ngx-theme-picker';
 import { NgxButton } from '@tmdjr/ngx-workshop-design-system';
-import { BehaviorSubject, combineLatest, filter, of, switchMap, tap } from 'rxjs';
+import { BehaviorSubject, combineLatest, filter, finalize, of, switchMap, tap } from 'rxjs';
+import { HeaderAccount } from './header-account';
 
 type UserRole = 'admin' | 'publisher' | 'regular' | 'none';
 
@@ -34,6 +36,7 @@ type UserRole = 'admin' | 'publisher' | 'regular' | 'none';
     RouterLinkActive,
     NgxButton,
   ],
+  providers: [HeaderAccount],
   host: { class: 'ngx-design-system', '[attr.data-mode]': 'mode$.value' },
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -44,9 +47,17 @@ export class App {
   private readonly navigation = inject(NgxNavigationalListService);
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly triggers = viewChildren(MatMenuTrigger);
   readonly palette = inject(ThemePickerService);
-  readonly themes = ThemePickerService.THEMES;
+  readonly themes = ThemePickerService.THEMES.filter(theme => theme.name === 'neon' || theme.name === 'amber');
+  protected readonly account = inject(HeaderAccount);
+  protected readonly signingOut = signal(false);
+  protected readonly signOutFailed = signal(false);
+
+  protected get hasLocalSettings(): boolean {
+    return this.router.config.some(route => route.path === 'settings');
+  }
   readonly mobileOpen = signal(false);
   readonly mode$ = new BehaviorSubject<StructuralOverrideMode>('disabled');
   readonly role$ = new BehaviorSubject<UserRole>('none');
@@ -97,6 +108,21 @@ export class App {
     (event.currentTarget as HTMLElement)
       .querySelector<HTMLButtonElement>('.mobile-toggle')
       ?.focus();
+  }
+
+  protected signOut(): void {
+    if (this.signingOut()) return;
+    this.signingOut.set(true);
+    this.signOutFailed.set(false);
+    this.account.signOut()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.signingOut.set(false)),
+      )
+      .subscribe({
+        next: () => this.redirectToLogin(),
+        error: () => this.signOutFailed.set(true),
+      });
   }
 
   redirectToLogin(): void {

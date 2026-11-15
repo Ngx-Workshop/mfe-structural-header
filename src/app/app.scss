@@ -74,6 +74,39 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  margin-right: 1rem;
+}
+.utilities .account-menu-trigger {
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
+.account-avatar {
+  display: grid;
+  margin-right: 0.5rem;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 1px solid var(--ngx-color-border);
+  border-radius: 50%;
+  overflow: hidden;
+  color: var(--ngx-color-primary);
+  background: var(--ngx-color-surface-low);
+  font: 700 0.75rem / 1 var(--ngx-font-mono);
+}
+.account-avatar img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.account-avatar mat-icon {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  font-size: 1.125rem;
+}
+.sign-out-error {
+  color: var(--ngx-color-error);
+  font-size: 0.75rem;
 }
 .sign-in {
   min-height: 44px;
