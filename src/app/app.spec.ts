@@ -241,4 +241,19 @@ describe('Structural navigation', () => {
     expect(metadata.invalidateUserMetadata).toHaveBeenCalledTimes(1);
     expect(redirect).toHaveBeenCalledTimes(1);
   });
+
+  it('offers the Workshop host palette when the learner shell supplies it', () => {
+    const previous = ThemePickerService.THEMES;
+    try {
+      ThemePickerService.THEMES = ['academy', 'rewind'].map(name => ({
+        name, displayName: name, color: '#000',
+        lightTheme: name + '-light', darkTheme: name + '-dark',
+      }));
+      const fixture = TestBed.createComponent(App);
+      expect(fixture.componentInstance.themes.map(theme => theme.name))
+        .toEqual(['academy', 'rewind']);
+    } finally {
+      ThemePickerService.THEMES = previous;
+    }
+  });
 });

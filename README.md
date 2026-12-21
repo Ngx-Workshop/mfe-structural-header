@@ -96,7 +96,8 @@ provider registration orders.
 
 ## Header account menu
 
-The signed-in avatar opens Dark Mode, Workshop, Amber, Settings and Sign Out.
+The signed-in avatar opens Dark Mode, the host's themes, Settings and Sign Out.
+Admin offers Workshop and Amber. The Workshop Shell registers Academy and Rewind.
 The header observes the shell's shared user metadata cache. It uses the saved
 profile photo, then a linked Google or GitHub photo, then initials. Guests can
 use the compact theme menu and the existing sign-in button.

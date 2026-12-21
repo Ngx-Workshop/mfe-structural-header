@@ -1,4 +1,3 @@
-import { MenuDeviconComponent } from './devicon.component';
 import { AsyncPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -14,12 +13,29 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+} from '@angular/router';
 import type { StructuralOverrideMode } from '@tmdjr/ngx-mfe-orchestrator-contracts';
-import { NgxNavigationalListService, StructuralSubtype } from '@tmdjr/ngx-navigational-list';
+import {
+  NgxNavigationalListService,
+  StructuralSubtype,
+} from '@tmdjr/ngx-navigational-list';
 import { ThemePickerService } from '@tmdjr/ngx-theme-picker';
 import { NgxButton } from '@tmdjr/ngx-workshop-design-system';
-import { BehaviorSubject, combineLatest, filter, finalize, of, switchMap, tap } from 'rxjs';
+import {
+  BehaviorSubject,
+  combineLatest,
+  filter,
+  finalize,
+  of,
+  switchMap,
+  tap,
+} from 'rxjs';
+import { MenuDeviconComponent } from './devicon.component';
 import { HeaderAccount } from './header-account';
 
 type UserRole = 'admin' | 'publisher' | 'regular' | 'none';
@@ -50,13 +66,15 @@ export class App {
   private readonly destroyRef = inject(DestroyRef);
   private readonly triggers = viewChildren(MatMenuTrigger);
   readonly palette = inject(ThemePickerService);
-  readonly themes = ThemePickerService.THEMES.filter(theme => theme.name === 'neon' || theme.name === 'amber');
+  readonly themes = ThemePickerService.THEMES.filter(
+    (theme) => ['neon', 'amber', 'academy', 'rewind'].includes(theme.name)
+  );
   protected readonly account = inject(HeaderAccount);
   protected readonly signingOut = signal(false);
   protected readonly signOutFailed = signal(false);
 
   protected get hasLocalSettings(): boolean {
-    return this.router.config.some(route => route.path === 'settings');
+    return this.router.config.some((route) => route.path === 'settings');
   }
   readonly mobileOpen = signal(false);
   readonly mode$ = new BehaviorSubject<StructuralOverrideMode>('disabled');
@@ -114,10 +132,11 @@ export class App {
     if (this.signingOut()) return;
     this.signingOut.set(true);
     this.signOutFailed.set(false);
-    this.account.signOut()
+    this.account
+      .signOut()
       .pipe(
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.signingOut.set(false)),
+        finalize(() => this.signingOut.set(false))
       )
       .subscribe({
         next: () => this.redirectToLogin(),
@@ -126,8 +145,12 @@ export class App {
   }
 
   redirectToLogin(): void {
-    const redirect = encodeURIComponent(this.doc.defaultView?.location.href ?? '/');
-    this.doc.defaultView?.location.assign(`https://auth.ngx-workshop.io?redirect=${redirect}`);
+    const redirect = encodeURIComponent(
+      this.doc.defaultView?.location.href ?? '/'
+    );
+    this.doc.defaultView?.location.assign(
+      `https://auth.ngx-workshop.io?redirect=${redirect}`
+    );
   }
 }
 
