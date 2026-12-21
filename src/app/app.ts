@@ -40,6 +40,10 @@ import { HeaderAccount } from './header-account';
 
 type UserRole = 'admin' | 'publisher' | 'regular' | 'none';
 
+// Webpack sets this to the remote entry's directory. Standalone tests use the document base.
+declare const __webpack_public_path__: string;
+const assetBase = typeof __webpack_public_path__ === 'undefined' ? '' : __webpack_public_path__;
+
 @Component({
   selector: 'ngx-header-mfe',
   imports: [
@@ -59,6 +63,8 @@ type UserRole = 'admin' | 'publisher' | 'regular' | 'none';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
+  protected readonly launchMask = `url("${assetBase}launch.svg")`;
+
   private readonly subtype: StructuralSubtype = 'HEADER';
   private readonly navigation = inject(NgxNavigationalListService);
   private readonly router = inject(Router);

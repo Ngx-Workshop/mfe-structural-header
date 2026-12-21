@@ -20,27 +20,21 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4em;
   flex-shrink: 0;
   min-block-size: 44px;
-  color: var(--ngx-color-primary);
+  color: var(--ngx-color-text);
+  font: 700 1.375rem/1.25 var(--ngx-font-body);
+  letter-spacing: -0.04em;
   text-decoration: none;
+  white-space: nowrap;
 }
-.brand > mat-icon {
-  inline-size: 32px;
-  block-size: 32px;
-  font-size: 32px;
-}
-.brand-copy {
-  font-size: 1rem;
-  letter-spacing: 0.12em;
-  font-weight: 700;
-}
-.brand-copy > span {
-  display: block;
-  color: var(--ngx-color-muted);
-  font-size: 0.625rem;
-  letter-spacing: 0.14em;
+.brand-mark {
+  flex: none;
+  inline-size: 2.36em;
+  aspect-ratio: 52 / 34;
+  background: var(--ngx-color-secondary);
+  mask: center / contain no-repeat;
 }
 .links {
   display: flex;
@@ -149,7 +143,7 @@
 .structural-nav[data-mode='full'] {
   padding-block: 1rem;
 }
-[data-mode='compact'] .brand-copy > span {
+[data-mode='compact'] .brand-copy {
   display: none;
 }
 .structural-nav[data-mode='compact'] .nav-item {
@@ -161,6 +155,9 @@
 @media (max-width: 720px) {
   .structural-nav {
     padding: 0.5rem 1rem;
+  }
+  [data-mode] .brand-copy {
+    display: block;
   }
   .mobile-toggle {
     display: inline-flex;
