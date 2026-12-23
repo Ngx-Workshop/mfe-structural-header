@@ -13,28 +13,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
-import {
-  NavigationEnd,
-  Router,
-  RouterLink,
-  RouterLinkActive,
-} from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import type { StructuralOverrideMode } from '@tmdjr/ngx-mfe-orchestrator-contracts';
-import {
-  NgxNavigationalListService,
-  StructuralSubtype,
-} from '@tmdjr/ngx-navigational-list';
+import { NgxNavigationalListService, StructuralSubtype } from '@tmdjr/ngx-navigational-list';
 import { ThemePickerService } from '@tmdjr/ngx-theme-picker';
 import { NgxButton } from '@tmdjr/ngx-workshop-design-system';
-import {
-  BehaviorSubject,
-  combineLatest,
-  filter,
-  finalize,
-  of,
-  switchMap,
-  tap,
-} from 'rxjs';
+import { BehaviorSubject, combineLatest, filter, finalize, of, switchMap, tap } from 'rxjs';
 import { MenuDeviconComponent } from './devicon.component';
 import { HeaderAccount } from './header-account';
 
@@ -68,12 +52,22 @@ export class App {
   private readonly subtype: StructuralSubtype = 'HEADER';
   private readonly navigation = inject(NgxNavigationalListService);
   private readonly router = inject(Router);
+  private readonly routePath = signal(this.router.url);
+
+  protected containsCurrentRoute(children: readonly { routeUrl?: string | null }[]): boolean {
+    const path = this.routePath().split(/[?#]/)[0];
+    return children.some(({ routeUrl }) => {
+      if (!routeUrl) return false;
+      const target = '/' + routeUrl.replace(/^\/+|\/+$/g, '');
+      return path === target || path.startsWith(target + '/');
+    });
+  }
   private readonly doc = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly triggers = viewChildren(MatMenuTrigger);
   readonly palette = inject(ThemePickerService);
-  readonly themes = ThemePickerService.THEMES.filter(
-    (theme) => ['neon', 'amber', 'academy', 'rewind'].includes(theme.name)
+  readonly themes = ThemePickerService.THEMES.filter((theme) =>
+    ['neon', 'amber', 'academy', 'rewind'].includes(theme.name)
   );
   protected readonly account = inject(HeaderAccount);
   protected readonly signingOut = signal(false);
@@ -118,7 +112,10 @@ export class App {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed()
       )
-      .subscribe(() => this.closeNavigation());
+      .subscribe((event) => {
+        this.routePath.set(event.urlAfterRedirects);
+        this.closeNavigation();
+      });
   }
 
   closeNavigation(): void {
@@ -151,12 +148,8 @@ export class App {
   }
 
   redirectToLogin(): void {
-    const redirect = encodeURIComponent(
-      this.doc.defaultView?.location.href ?? '/'
-    );
-    this.doc.defaultView?.location.assign(
-      `https://auth.ngx-workshop.io?redirect=${redirect}`
-    );
+    const redirect = encodeURIComponent(this.doc.defaultView?.location.href ?? '/');
+    this.doc.defaultView?.location.assign(`https://auth.ngx-workshop.io?redirect=${redirect}`);
   }
 }
 

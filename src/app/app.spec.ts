@@ -21,10 +21,18 @@ describe('Structural navigation', () => {
     invalidateUserMetadata: jasmine.createSpy('invalidateUserMetadata'),
   };
   const theme = signal('neon');
-  const picker = { darkMode: signal(false), currentTheme: theme.asReadonly(), userSelectedTheme: theme };
+  const picker = {
+    darkMode: signal(false),
+    currentTheme: theme.asReadonly(),
+    userSelectedTheme: theme,
+  };
   const sampleProfile: UserMetadataDto = {
-    _id: 'example-id', uuid: 'example-uuid', role: 'admin', __v: 0,
-    firstName: 'Taylor', lastName: 'Lee',
+    _id: 'example-id',
+    uuid: 'example-uuid',
+    role: 'admin',
+    __v: 0,
+    firstName: 'Taylor',
+    lastName: 'Lee',
   };
   const avatarEndpoint = '/api/auth/sign-in-methods';
 
@@ -107,7 +115,9 @@ describe('Structural navigation', () => {
       expect(brand.getAttribute('href')).toBe('/');
       expect(brand.getAttribute('aria-label')).toBe('Ngx Workshop home');
       expect(brand.textContent?.trim()).toBe('Ngx Workshop');
-      expect(brand.querySelector<HTMLElement>('.brand-mark')?.style.maskImage).toContain('url(');
+      expect(brand.querySelector<HTMLElement>('.brand-mark')?.style.maskImage).toContain(
+        'url('
+      );
       expect(fixture.nativeElement.textContent).toContain(`${mode.toUpperCase()} home`);
       expect(fixture.nativeElement.textContent).not.toContain(
         `${mode === 'compact' ? 'FULL' : 'COMPACT'} home`
@@ -134,6 +144,22 @@ describe('Structural navigation', () => {
     expect(fixture.nativeElement.querySelector('nav')).toBeNull();
   });
 
+  it('marks a menu active only on its child route or a nested page', async () => {
+    const router = TestBed.inject(Router);
+    router.resetConfig([{ path: '**', children: [] }]);
+    const fixture = TestBed.createComponent(App);
+    fixture.componentRef.setInput('role', 'admin');
+    fixture.componentRef.setInput('mode', 'full');
+    fixture.detectChanges();
+    const active = () => fixture.nativeElement.querySelector('button.nav-item.is-active');
+    await router.navigateByUrl('/workshops/angular?filter=all');
+    fixture.detectChanges();
+    expect(active()).not.toBeNull();
+    await router.navigateByUrl('/workshops-other');
+    fixture.detectChanges();
+    expect(active()).toBeNull();
+  });
+
   it('uses a native button and Material menu for children; mode changes close the overlay', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.componentRef.setInput('role', 'admin');
@@ -143,12 +169,16 @@ describe('Structural navigation', () => {
     const trigger = fixture.nativeElement.querySelector('button.nav-item') as HTMLButtonElement;
     expect(trigger).not.toBeNull();
     expect(trigger.querySelector('i.devicon-angular-plain')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('a.nav-item img')?.getAttribute('src')).toBe('/assets/home.svg');
+    expect(fixture.nativeElement.querySelector('a.nav-item img')?.getAttribute('src')).toBe(
+      '/assets/home.svg'
+    );
     trigger.click();
     fixture.detectChanges();
     await fixture.whenStable();
     expect(document.querySelector('[role="menu"]')?.textContent).toContain('FULL workshops');
-    expect(document.querySelector('[role="menu"] img')?.getAttribute('src')).toBe('https://cdn.example.com/science.png');
+    expect(document.querySelector('[role="menu"] img')?.getAttribute('src')).toBe(
+      'https://cdn.example.com/science.png'
+    );
     fixture.componentRef.setInput('mode', 'compact');
     fixture.detectChanges();
     await fixture.whenStable();
@@ -171,7 +201,7 @@ describe('Structural navigation', () => {
     await fixture.whenStable();
     const panel = document.querySelector('[role="menu"]')!;
     const items = Array.from(panel.querySelectorAll<HTMLElement>('button, a'));
-    const labels = items.map(item =>
+    const labels = items.map((item) =>
       item.textContent!.replace(item.querySelector('mat-icon')?.textContent ?? '', '').trim()
     );
     expect(labels).toEqual(['Dark Mode', 'Workshop', 'Amber', 'Settings', 'Sign Out']);
@@ -228,13 +258,15 @@ describe('Structural navigation', () => {
       const menu = document.querySelector('[role="menu"]')!;
       expect(menu.querySelector('a')?.href).toBe('https://admin.ngx-workshop.io/settings');
       Array.from(menu.querySelectorAll('button'))
-        .find(button => button.textContent?.includes('Sign Out'))!.click();
+        .find((button) => button.textContent?.includes('Sign Out'))!
+        .click();
     };
 
     const http = TestBed.inject(HttpTestingController);
     await clickSignOut();
     http.expectOne({ method: 'GET', url: '/api/auth/sign-out' }).flush(null, {
-      status: 503, statusText: 'Unavailable',
+      status: 503,
+      statusText: 'Unavailable',
     });
     fixture.detectChanges();
     expect(header.querySelector('[role="alert"]')?.textContent).toContain('Try again');
@@ -250,13 +282,18 @@ describe('Structural navigation', () => {
   it('offers the Workshop host palette when the learner shell supplies it', () => {
     const previous = ThemePickerService.THEMES;
     try {
-      ThemePickerService.THEMES = ['academy', 'rewind'].map(name => ({
-        name, displayName: name, color: '#000',
-        lightTheme: name + '-light', darkTheme: name + '-dark',
+      ThemePickerService.THEMES = ['academy', 'rewind'].map((name) => ({
+        name,
+        displayName: name,
+        color: '#000',
+        lightTheme: name + '-light',
+        darkTheme: name + '-dark',
       }));
       const fixture = TestBed.createComponent(App);
-      expect(fixture.componentInstance.themes.map(theme => theme.name))
-        .toEqual(['academy', 'rewind']);
+      expect(fixture.componentInstance.themes.map((theme) => theme.name)).toEqual([
+        'academy',
+        'rewind',
+      ]);
     } finally {
       ThemePickerService.THEMES = previous;
     }

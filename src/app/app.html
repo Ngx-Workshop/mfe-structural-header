@@ -22,18 +22,15 @@
       </button>
       <div class="links" id="header-links" [class.mobile-open]="mobileOpen()">
         @if (vm.mode === 'full') {
-          <span class="section-label">Workspace / admin</span>
+          <span class="section-label">Admin</span>
         }
         @for (item of vm.menuItems; track $index) {
           @if (item.children.length) {
             <button
               mat-button
-              ngxButton
-              shape="beveled"
-              surface="outline"
-              motion="none"
               class="nav-item"
               [matMenuTriggerFor]="children"
+              [class.is-active]="containsCurrentRoute(item.children)"
               [attr.aria-label]="item.menuItemText"
               [title]="item.menuItemText"
             >
@@ -58,10 +55,6 @@
           } @else if (item.routeUrl !== 'settings' || vm.role === 'none') {
             <a
               mat-button
-              ngxButton
-              shape="beveled"
-              surface="outline"
-              motion="none"
               class="nav-item"
               [routerLink]="['/', item.routeUrl]"
               routerLinkActive="is-active"
